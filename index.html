@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="color-scheme" content="light" />
+  <title>شبكة دحلان لخدمات الإنترنت</title>
+
+  <!-- ملاحظة: الأفضل يكون CSP كـ HTTP Header من السيرفر، لكن هذا يساعد كبداية -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.open-meteo.com; media-src 'self' https: http:; base-uri 'self'; frame-ancestors 'none'">
+
+  <link rel="stylesheet" href="page.css" />
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <!-- ====== Topbar ====== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="avatar" aria-hidden="true"></div>
+        <div class="brandText">
+          <h1 class="greeting" id="greetingText">...</h1>
+          <p class="subtitle">سجل بيانات البطاقة للوصول للإنترنت</p>
+        </div>
+      </div>
+
+      <div class="clock" aria-label="الوقت والتاريخ">
+        <div class="clockTime" id="clockTime">00:00</div>
+        <div class="clockDate" id="clockDate">--</div>
+      </div>
+    </header>
+
+    <div class="divider"></div>
+
+    <!-- ====== Pages ====== -->
+    <main class="pages">
+      <!-- ========== HOME ========== -->
+      <section class="page active" id="page-home" aria-label="الرئيسية">
+        <div class="container">
+          <!-- Carousel -->
+          <div class="carousel" aria-label="عروض">
+            <div class="carouselTrack" id="carouselTrack">
+              <button class="promoCard" data-open-modal="workspaceModal" type="button">
+                <div class="promoOverlay"></div>
+                <img class="promoImg" src="pexels-maxfrancis-2246476.jpg" alt="مساحة عمل Miqdad Hub" loading="eager" />
+                <div class="promoText">
+                  <span class="chip">بيئة متكاملة</span>
+                  <h2>مساحة عمل Miqdad Hub</h2>
+                  <p>بيئة هادئة • إنترنت سريع • كهرباء مستقرة</p>
+                </div>
+              </button>
+
+              <button class="promoCard" data-go-page="packages" type="button">
+                <div class="promoOverlay"></div>
+                <img class="promoImg" src="pexels-eberhardgross-1367192.jpg" alt="باقات إنترنت" loading="eager" />
+                <div class="promoText">
+                  <span class="chip hot">الأكثر طلباً</span>
+                  <h2>باقات إنترنت صاروخية</h2>
+                  <p>بينج منخفض للألعاب • تحميل مفتوح</p>
+                </div>
+              </button>
+            </div>
+
+            <div class="dots" role="tablist" aria-label="مؤشرات السلايدر">
+              <button class="dot active" type="button" aria-label="البطاقة 1" data-dot="0"></button>
+              <button class="dot" type="button" aria-label="البطاقة 2" data-dot="1"></button>
+            </div>
+          </div>
+
+          <!-- Login -->
+          <div class="sectionHead">
+            <span class="bar"></span>
+            <h3>تسجيل الدخول</h3>
+          </div>
+
+          <form class="card" action="http://miq.ps/login" method="post" id="loginForm" autocomplete="on">
+            <input type="hidden" name="dst" value="" />
+            <input type="hidden" name="popup" value="true" />
+
+            <label class="field">
+              <span class="label">رقم البطاقة</span>
+              <input id="cardInput" name="username" class="input" dir="rtl"
+                     inputmode="numeric" pattern="[0-9 ]*" autocomplete="username"
+                     placeholder="رقم البطاقة .." />
+            </label>
+
+            <label class="field">
+              <span class="label">كلمة السر</span>
+              <input id="pinInput" name="password" class="input" dir="rtl" type="password"
+                     inputmode="numeric" pattern="[0-9]*" autocomplete="current-password"
+                     placeholder="••••" />
+            </label>
+
+            <label class="remember">
+              <input id="rememberCard" type="checkbox" />
+              <span>تذكر رقم البطاقة على هذا الجهاز</span>
+            </label>
+
+            <div class="row">
+              <button class="btn primary" type="submit">
+                دخول للشبكة
+              </button>
+
+              <button class="btn ghost" type="button" id="fillSavedBtn">
+                تعبئة آخر بطاقة
+              </button>
+            </div>
+
+            <div class="lastUsed" aria-label="آخر بطاقة محفوظة">
+              <div>
+                <p class="muted">آخر بطاقة محفوظة</p>
+                <p class="mono" id="savedCardText">لا يوجد</p>
+              </div>
+              <button class="btn small" type="button" id="clearSavedBtn">مسح</button>
+            </div>
+          </form>
+
+          <!-- Free services -->
+          <div class="sectionHead">
+            <span class="bar"></span>
+            <h3>خدمات مجانية</h3>
+          </div>
+
+          <div class="grid2">
+            <button class="service yellow" type="button" data-open-modal="radioModal">
+              <div>
+                <p class="badge">LIVE</p>
+                <h4>راديو مباشر</h4>
+                <p class="sub">إذاعة القرآن الكريم</p>
+              </div>
+              <span class="icon" aria-hidden="true">📻</span>
+            </button>
+
+            <button class="service green" type="button" id="openWeatherBtn">
+              <div>
+                <p class="badge">قريب</p>
+                <h4>حالة الطقس</h4>
+                <p class="sub">توقعات فورية</p>
+              </div>
+              <span class="icon" aria-hidden="true">⛅</span>
+            </button>
+          </div>
+
+          <footer class="footer">
+            شبكة مقداد لخدمات الإنترنت - جميع الحقوق محفوظة © <span id="yearNow"></span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ========== PACKAGES ========== -->
+      <section class="page" id="page-packages" aria-label="الباقات">
+        <header class="stickyHeader">
+          <button class="btn icon" type="button" data-go-page="home" aria-label="رجوع">←</button>
+          <h2>باقات الإنترنت</h2>
+          <span class="chip">Wi-Fi</span>
+        </header>
+
+        <div class="container">
+          <div class="segmented" role="tablist" aria-label="تصنيفات الباقات">
+            <button class="seg active" type="button" data-plans="daily" aria-selected="true">ساعات ويومي</button>
+            <button class="seg" type="button" data-plans="workspace" aria-selected="false">اشتراكات المساحة</button>
+            <button class="seg" type="button" data-plans="monthly" aria-selected="false">اشتراك شهري</button>
+          </div>
+
+          <div class="plans" id="plans-daily">
+            <div class="planCard glow">
+              <div class="planTop">
+                <div>
+                  <p class="muted">باقة التحميل</p>
+                  <h3>20 ميجا / ساعة</h3>
+                </div>
+                <div class="price">5₪</div>
+              </div>
+              <p class="muted">مناسبة للتصفح السريع</p>
+            </div>
+
+            <div class="grid2">
+              <div class="planCard">
+                <div class="planTop">
+                  <div><h3>3 ساعات</h3><p class="muted">سريعة واقتصادية</p></div>
+                  <div class="price">2₪</div>
+                </div>
+                <p class="muted">سرعة: 4 ميجا</p>
+              </div>
+
+              <div class="planCard">
+                <div class="planTop">
+                  <div><h3>12 ساعة</h3><p class="muted">الأطول وقتاً</p></div>
+                  <div class="price">2₪</div>
+                </div>
+                <p class="muted">سرعة: 1 ميجا</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="plans hidden" id="plans-workspace">
+            <div class="notice">
+              <b>سياسة الطاقة المسائية:</b>
+              الكهرباء مجانية حتى 4:00 مساءً، بعدها رسوم مولد منفصلة.
+            </div>
+
+            <div class="planCard">
+              <div class="planTop">
+                <div><h3>اشتراك يومي (زيارة)</h3><p class="muted">مشروب ساخن + كهرباء (8ص-4م)</p></div>
+                <div class="price">15₪</div>
+              </div>
+              <button class="btn primary full" type="button">
+                للحجز اتصل: 0568985150
+              </button>
+            </div>
+
+            <div class="planCard">
+              <div class="planTop">
+                <div><h3>اشتراك أسبوعي</h3><p class="muted">باقة مخفضة</p></div>
+                <div class="price">90₪</div>
+              </div>
+            </div>
+
+            <div class="planCard glow">
+              <div class="planTop">
+                <div><h3>اشتراك شهري (مساحة)</h3><p class="muted">الأكثر توفيراً</p></div>
+                <div class="price">350₪</div>
+              </div>
+              <button class="btn ghost full" type="button">
+                تواصل للحجز
+              </button>
+            </div>
+          </div>
+
+          <div class="plans hidden" id="plans-monthly">
+            <div class="planCard">
+              <div class="planTop">
+                <div><h3>شهرية 2 ميجا</h3><p class="muted">تحميل غير محدود</p></div>
+                <div class="price">100₪</div>
+              </div>
+              <button class="btn ghost full" type="button">اشتراك الآن</button>
+            </div>
+
+            <div class="planCard glow">
+              <div class="planTop">
+                <div><h3>شهرية 4 ميجا</h3><p class="muted">باقة المحترفين</p></div>
+                <div class="price">200₪</div>
+              </div>
+              <button class="btn primary full" type="button">اشتراك الآن</button>
+            </div>
+          </div>
+
+          <footer class="footer">© <span id="yearNow2"></span></footer>
+        </div>
+      </section>
+
+      <!-- ========== DISTRIBUTORS ========== -->
+      <section class="page" id="page-distributors" aria-label="الموزعون">
+        <header class="stickyHeader">
+          <button class="btn icon" type="button" data-go-page="home" aria-label="رجوع">←</button>
+          <h2>نقاط البيع والموزعين</h2>
+          <span class="chip">Maps</span>
+        </header>
+
+        <div class="container">
+          <div class="filters" role="tablist" aria-label="فلترة المناطق">
+            <button class="filter active" type="button" data-area="all">الكل</button>
+            <button class="filter" type="button" data-area="area1">المركزية</button>
+            <button class="filter" type="button" data-area="area2">مخيم معارف مآزون</button>
+            <button class="filter" type="button" data-area="area3">المصايف</button>
+            <button class="filter" type="button" data-area="area4">شرق استراحة الاهرام</button>
+            <button class="filter" type="button" data-area="area5">لسان المينا</button>
+          </div>
+
+          <div class="list" id="distList">
+            <article class="dist main" data-area="area1">
+              <h3>شبكة مقداد لخدمات الانترنت (المركز الرئيسي)</h3>
+              <p class="muted">مواصي القرارة غرب مطعم ومشاوي الشام</p>
+              <a class="btn primary full" href="tel:0566300616">اتصال: 0566300616</a>
+            </article>
+
+            <article class="dist" data-area="area1">
+              <h4>نقطة شحن أبو العينين</h4>
+              <p class="muted">مقابل كشك العقيد</p>
+            </article>
+
+            <article class="dist" data-area="area2">
+              <h4>نقطة شحن عاصم ابو عودة</h4>
+              <p class="muted">مخيم الدقات</p>
+            </article>
+
+            <article class="dist" data-area="area5">
+              <h4>كفتيريا المينا</h4>
+              <p class="muted">منتصف لسان المينا</p>
+            </article>
+
+            <div class="noResults hidden" id="noDist">
+              لا يوجد موزعين في هذه المنطقة حالياً
+            </div>
+          </div>
+
+          <footer class="footer">© <span id="yearNow3"></span></footer>
+        </div>
+      </section>
+
+      <!-- ========== SUPPORT ========== -->
+      <section class="page" id="page-support" aria-label="الدعم">
+        <header class="stickyHeader">
+          <button class="btn icon" type="button" data-go-page="home" aria-label="رجوع">←</button>
+          <h2>مركز المساعدة</h2>
+          <span class="chip">Help</span>
+        </header>
+
+        <div class="container">
+          <div class="supportIntro">
+            <h3>كيف يمكننا مساعدتك؟</h3>
+            <p class="muted">تصفح أبرز المشاكل وحلولها أدناه</p>
+          </div>
+
+          <details class="faq">
+            <summary>الصفحة لا تفتح بعد الاتصال</summary>
+            <p>اعمل نسيان للشبكة (Forget Network) ثم أعد الاتصال وأدخل كلمة المرور مرة أخرى.</p>
+          </details>
+
+          <details class="faq">
+            <summary>الإنترنت بطيء جداً</summary>
+            <p>اقترب من نقطة التوزيع (الراوتر) وتجنب الحواجز.</p>
+          </details>
+
+          <details class="faq">
+            <summary>المستخدم مسجل الدخول بالفعل</summary>
+            <p>انتظر دقيقتين أو اتصل بالدعم لإنهاء الجلسة المعلقة.</p>
+          </details>
+
+          <div class="card">
+            <button class="btn ghost full" type="button" id="smartTestBtn">فحص الشبكة الذكي</button>
+
+            <div class="test hidden" id="testBox">
+              <div class="testRow">
+                <span class="muted">النتيجة:</span>
+                <b id="pingVal">--</b>
+              </div>
+              <div class="progress">
+                <div class="bar" id="pingBar"></div>
+              </div>
+              <p class="center" id="testMsg">جاهز</p>
+            </div>
+          </div>
+
+          <div class="card glow center">
+            <p class="muted">رقم الدعم</p>
+            <div class="mono big">0568985150</div>
+            <a class="btn primary full" href="tel:0568985150">اتصال بالدعم الفني</a>
+          </div>
+
+          <footer class="footer">© <span id="yearNow4"></span></footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- ====== Bottom Nav ====== -->
+    <nav class="bottomNav" aria-label="شريط التنقل السفلي">
+      <button class="navItem active" type="button" data-go-page="home">الرئيسية</button>
+      <button class="navItem" type="button" data-go-page="packages">الباقات</button>
+      <button class="navItem" type="button" data-go-page="distributors">الموزعون</button>
+      <button class="navItem" type="button" data-go-page="support">الدعم</button>
+    </nav>
+
+    <!-- ====== Modals ====== -->
+    <div class="backdrop hidden" id="backdrop"></div>
+
+    <!-- Workspace -->
+    <div class="modal hidden" id="workspaceModal" role="dialog" aria-modal="true" aria-label="معلومات مساحة العمل">
+      <div class="modalCard">
+        <div class="modalTop">
+          <h3>مساحة عمل Miqdad Hub</h3>
+          <button class="btn icon" type="button" data-close-modal aria-label="إغلاق">✕</button>
+        </div>
+        <img class="modalImg" src="da7lan_bot_ready.png" alt="مساحة العمل" loading="lazy" />
+        <p class="muted" style="margin-top:12px">
+          بيئة عمل هادئة ومريحة مزودة بأسرع إنترنت وخطوط كهرباء بديلة. يتوفر أيضًا قاعة اجتماعات.
+        </p>
+        <a class="btn primary full" href="tel:0566300616">تواصل للحجز: 0566300616</a>
+      </div>
+    </div>
+
+    <!-- Radio -->
+    <div class="modal hidden" id="radioModal" role="dialog" aria-modal="true" aria-label="الراديو">
+      <div class="modalCard">
+        <div class="modalTop">
+          <h3>إذاعة القرآن الكريم</h3>
+          <button class="btn icon" type="button" data-close-modal aria-label="إغلاق">✕</button>
+        </div>
+
+        <div class="player">
+          <div class="playerInfo">
+            <div class="iconBig">📻</div>
+            <div>
+              <b>بث مباشر</b>
+              <p class="muted">اضغط تشغيل/إيقاف</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn primary" type="button" id="radioToggle">تشغيل</button>
+            <button class="btn ghost" type="button" id="radioStop">إيقاف</button>
+          </div>
+
+          <audio id="radioAudio" preload="none">
+            <!-- إذا لم يعمل https استبدلها بـ http -->
+            <source src="https://stream.radiojar.com/8s5u5tpdtwzuv" type="audio/mpeg" />
+          </audio>
+
+          <p class="muted small">* إذا كانت البوابة HTTPS والصوت HTTP قد يمنعه المتصفح.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="modal hidden" id="weatherModal" role="dialog" aria-modal="true" aria-label="الطقس">
+      <div class="modalCard">
+        <div class="modalTop">
+          <h3>حالة الطقس</h3>
+          <button class="btn icon" type="button" data-close-modal aria-label="إغلاق">✕</button>
+        </div>
+
+        <div class="weatherHead">
+          <div class="weatherIcon" id="wIcon">⛅</div>
+          <div>
+            <p class="muted">غزة، فلسطين</p>
+            <div class="wTemp" id="wTemp">--°</div>
+            <div class="wDesc" id="wDesc">جاري التحميل...</div>
+            <div class="muted small" id="wFeels">المحسوسة: --°</div>
+          </div>
+        </div>
+
+        <h4 class="muted" style="margin-top:14px">الأيام القادمة</h4>
+        <div class="forecast" id="forecast"></div>
+      </div>
+    </div>
+
+    <!-- Welcome -->
+    <div class="modal hidden" id="welcomeModal" role="dialog" aria-modal="true" aria-label="مرحباً">
+      <div class="modalCard">
+        <div class="modalTop">
+          <h3>أهلاً بك</h3>
+          <button class="btn icon" type="button" data-close-modal aria-label="إغلاق">✕</button>
+        </div>
+        <img class="modalImg" src="assets/img/welcome.webp" alt="ترحيب" loading="lazy" />
+        <p class="muted" style="margin-top:12px">
+          خدمات مجانية بدون تسجيل دخول: راديو مباشر + طقس فوري. يمكنك الآن تسجيل البطاقة للدخول للإنترنت.
+        </p>
+        <button class="btn primary full" type="button" data-close-modal>تسجيل البطاقة</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
